@@ -24,6 +24,18 @@ jobs:
         run: python -m pip install --upgrade pip pyinstaller
       - name: Build single executable
         run: pyinstaller --onefile --name delayed-chain-saver delayed_chain_saver.py
+      - name: Package Windows zip (exe + Start-Windows.bat)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item windows\Start-Windows.bat dist\Start-Windows.bat
+          Compress-Archive -Path dist\delayed-chain-saver.exe,dist\Start-Windows.bat -DestinationPath dist\delayed-chain-saver-windows.zip -Force
+      - name: Package Linux tar.gz (binary + start-linux.sh)
+        if: runner.os == 'Linux'
+        run: |
+          cp start-linux.sh dist/start-linux.sh
+          chmod +x dist/delayed-chain-saver dist/start-linux.sh
+          tar -czf dist/delayed-chain-saver-linux.tar.gz -C dist delayed-chain-saver start-linux.sh
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

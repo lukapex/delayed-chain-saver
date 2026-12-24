@@ -1,58 +1,93 @@
-# Delayed Option Chain Saver
+# Delayed Chain Saver — simple setup (Windows & Linux)
 
-Small standalone command-line tool that saves publicly available **delayed** option-chain snapshots for SPX and NDX to plain local CSV files.
+This tiny program saves public delayed option-chain snapshots (SPX and NDX) to your computer every 5 minutes. Your GEX indicator reads those files and draws the levels.
 
-> **Disclaimer / terms:** This is an unofficial, unaffiliated utility provided as-is with no warranty. It does not host or redistribute market data; it only downloads data from a public endpoint to your own computer for personal, non-commercial testing use. You are responsible for checking and complying with the data provider's website terms and market-data policies. Do not redistribute or use the saved data commercially. If you need production/reliable data, use a licensed data provider or your broker's API.
+> **Disclaimer / terms:** Unofficial, unaffiliated tool, provided as-is with no warranty. It does not host or redistribute market data; it only downloads data from a public endpoint to your own computer for personal, non-commercial testing use. You are responsible for complying with the data provider's website terms and market-data policies. Do not redistribute the data or use it commercially. For production data use a licensed provider or your broker API.
 
-## Download (no Python needed)
+---
 
-Prebuilt binaries are attached to the GitHub **Releases** page:
+## WINDOWS — do exactly this
 
-- **Windows**: `delayed-chain-saver.exe`
-- **Linux**: `delayed-chain-saver`
+1. Go to the Releases page: **https://github.com/lukapex/delayed-chain-saver/releases/latest**
+2. Click **`delayed-chain-saver-windows.zip`** to download it.
+3. Open your **Downloads** folder. Right-click **`delayed-chain-saver-windows.zip`** → **Extract All...** → click **Extract**.
+4. Open the extracted folder. **Double-click `Start-Windows.bat`**.
+   - If Windows shows a blue popup ("Windows protected your PC"), click **More info** → **Run anyway**. (The tool is unsigned.)
+5. A black window opens and prints lines like `[SPX] saved ... rows` and `[NDX] saved ... rows`.
+   **Leave this black window open (you can minimize it).** It saves a new snapshot every 5 minutes. If you close it, saving stops.
+6. Open your chart, open **GEX Levels** indicator settings:
+   - **Data** tab → **Data source** = **`Local folder (ORB & Flow Data Fetcher / your broker)`**
+   - **Local folder** = leave **EMPTY** (it automatically uses `Documents\ORB & Flow\gex` — the same folder `Start-Windows.bat` writes to)
+   - **Refresh (minutes)** = **5**
+7. Done. Walls, zero gamma, profile and history will appear and update every few minutes.
 
-### Windows — quick start
+**Next day:** just double-click `Start-Windows.bat` again.
 
-1. Open Releases, download `delayed-chain-saver.exe` into its own folder, e.g. `C:\gex-saver\`.
-   (Unsigned exe: Windows SmartScreen may show a warning — "More info" → "Run anyway".)
-2. Open **Command Prompt** or **PowerShell** in that folder and run (path example for GEX Levels default folder):
-```powershell
-.\delayed-chain-saver.exe --out "%USERPROFILE%\Documents\ORB & Flow\gex" --interval 300
-```
-   For a single snapshot add `--once`. Keep the window open to keep saving every 5 minutes.
-3. To auto-start with Windows: press `Win+R` → `shell:startup`, create a shortcut to `delayed-chain-saver.exe` with the arguments above (Target: `"C:\gex-saver\delayed-chain-saver.exe" --out "%USERPROFILE%\Documents\ORB & Flow\gex" --interval 300`).
+**Start automatically with Windows (optional):**
+1. Press **Win + R**, type `shell:startup`, press Enter.
+2. Right-click `Start-Windows.bat` → **Create shortcut** → move the shortcut into the Startup folder that opened.
 
-### Linux — quick start
+---
 
-1. Open Releases, download `delayed-chain-saver` into e.g. `~/gex-saver/`, then make it executable:
+## LINUX — do exactly this
+
+1. Go to the Releases page: **https://github.com/lukapex/delayed-chain-saver/releases/latest**
+2. Download **`delayed-chain-saver-linux.tar.gz`** (it goes to `~/Downloads`).
+3. Open a terminal and run these 3 lines (copy-paste each, press Enter):
 ```bash
-chmod +x ~/gex-saver/delayed-chain-saver
+mkdir -p ~/delayed-chain-saver
+tar -xzf ~/Downloads/delayed-chain-saver-linux.tar.gz -C ~/delayed-chain-saver
+chmod +x ~/delayed-chain-saver/delayed-chain-saver ~/delayed-chain-saver/start-linux.sh
 ```
-2. Run it (path example for GEX Levels default folder):
+4. Start it:
 ```bash
-~/gex-saver/delayed-chain-saver --out "$HOME/Documents/ORB & Flow/gex" --interval 300
+~/delayed-chain-saver/start-linux.sh
 ```
-   For a single snapshot add `--once`. To run in the background: add `&` or `nohup ... >/dev/null 2>&1 &`.
-3. Autostart (XDG autostart): create `~/.config/autostart/delayed-chain-saver.desktop`:
-```ini
+   **Leave this terminal open** (or minimize it). It saves a new snapshot every 5 minutes. Press `Ctrl+C` or close the terminal to stop.
+5. Open your chart, open **GEX Levels** indicator settings:
+   - **Data** tab → **Data source** = **`Local folder (ORB & Flow Data Fetcher / your broker)`**
+   - **Local folder** = leave **EMPTY** (it uses `~/Documents/ORB & Flow/gex` in your Wine prefix / Documents — the same folder the script writes to)
+   - **Refresh (minutes)** = **5**
+6. Done. Walls, zero gamma, profile and history will appear and update every few minutes.
+
+**Next day:** run step 4 again.
+
+**Start automatically on login (optional):**
+```bash
+mkdir -p ~/.config/autostart
+cat > ~/.config/autostart/delayed-chain-saver.desktop <<EOF2
 [Desktop Entry]
 Type=Application
 Name=Delayed Chain Saver
-Exec=/home/YOUR_USER/gex-saver/delayed-chain-saver --out "/home/YOUR_USER/Documents/ORB & Flow/gex" --interval 300
+Exec=$HOME/delayed-chain-saver/start-linux.sh
 X-GNOME-Autostart-enabled=true
+EOF2
 ```
 
-## Run from source (Python 3.9+, stdlib only — no `pip install`)
+---
 
-Linux / macOS:
+## If something does not work
+
+- **Black window shows an error / nothing saved:** check your internet connection and run it again; the endpoint may temporarily be slow. Wait 1 minute and run again.
+- **Windows SmartScreen warning:** click **More info → Run anyway**.
+- **Indicator shows "no file yet" / no levels:** check that `Documents\ORB & Flow\gex\SPX\latest.csv` and `...\NDX\latest.csv` exist (Linux: inside the ATAS Wine prefix `drive_c/users/<user>/Documents/ORB & Flow/gex/`). If you used a different `--out`, put the same path into **Local folder** in the indicator settings.
+- **Indicator shows stale data:** the black window/terminal was closed — start it again.
+- **Two copies running:** close extra black windows/terminals first.
+- **Change how often it saves:** edit `--interval 300` (seconds) in `Start-Windows.bat` / `start-linux.sh` (300 = 5 minutes).
+
+---
+
+## Advanced: run from source (Python 3.9+, no `pip install`)
+
 ```bash
+# Linux / macOS
 python3 delayed_chain_saver.py --out ~/gex-data --interval 300
-```
-Windows (Command Prompt / PowerShell):
-```powershell
+
+# Windows (PowerShell / cmd)
 py delayed_chain_saver.py --out "%USERPROFILE%\Documents\ORB & Flow\gex" --interval 300
 ```
-Options (same for binary and script):
+
+Options:
 
 ```text
 --out FOLDER        output folder (required)
@@ -60,40 +95,6 @@ Options (same for binary and script):
 --interval SECONDS  seconds between snapshots (default 300)
 --once              save one snapshot and exit
 --timeout SECONDS   HTTP timeout (default 45)
-```
-
-## Using the saved files
-
-- The tool writes `SPX/latest.csv`, `NDX/latest.csv` and timestamped `YYYYMMDD_HHMM.csv.gz` snapshots into the `--out` folder.
-- In your charting indicator set **Data source = Local folder** and point it at that same folder (leave the folder field empty if you used the default `Documents/ORB & Flow/gex` path). The indicator reads the newest snapshot, reprices levels with the live futures price, and uses the timestamped snapshots for session history/heatmap/wall gaps.
-- Keep the saver running during the session; set the indicator Refresh to 1–5 minutes (the indicator re-reads the folder every minute in Local folder mode).
-
-## Output layout
-
-```text
-<out>/
-  SPX/latest.csv
-  SPX/YYYYMMDD_HHMM.csv.gz
-  NDX/latest.csv
-  NDX/YYYYMMDD_HHMM.csv.gz
-```
-
-Each CSV looks like:
-
-```csv
-# _SPX spot=6900.5 utc=2026-11-07 15:30:00 spotutc=2026-11-07 15:30:00 iv30=14.2
-option,oi,gamma,iv,delta,volume
-SPXW261114C06900000,5000,0.012,0.14,0.51,1200
-SPXW261114P06900000,8000,0.013,0.15,-0.49,2000
-```
-
-Rows: OCC-style option symbol, open interest, gamma, implied volatility (decimal), delta, volume. Times are UTC.
-
-## Optional: build a single executable
-
-```bash
-pip install pyinstaller
-pyinstaller --onefile delayed_chain_saver.py
 ```
 
 ## License
